@@ -1,18 +1,16 @@
 local wezterm = require 'wezterm'
-local config = {}
+local config = wezterm.config_builder()
+
+local is_arm = wezterm.target_triple:find("aarch64") ~= nil
 
 -- ======================
 -- 基础外观
 -- ======================
 
 config.color_scheme = 'Catppuccin Mocha'
-
 config.font = wezterm.font('JetBrainsMono Nerd Font')
 config.font_size = 15
-
 config.window_background_opacity = 0.9
-
--- macOS 才生效（Windows会自动忽略）
 config.macos_window_background_blur = 20
 
 config.hide_tab_bar_if_only_one_tab = true
@@ -25,95 +23,99 @@ config.window_padding = {
 }
 
 -- ======================
--- 跨平台按键统一方案
+-- keys 统一在这里收集
 -- ======================
 
--- 自动识别系统
-local is_macos = wezterm.target_triple:find("apple") ~= nil
+config.keys = {}
 
--- 统一 modifier（跨平台关键）
 local MOD = "CTRL|SHIFT"
 
--- ======================
--- 快捷键
--- ======================
+-- 非 ARM：Ctrl+V 粘贴
+if not is_arm then
+  table.insert(config.keys, {
+    key = "v",
+    mods = "CTRL",
+    action = wezterm.action.PasteFrom "Clipboard",
+  })
+end
 
-config.keys = {
+-- 分屏：左右
+table.insert(config.keys, {
+  key = "d",
+  mods = MOD,
+  action = wezterm.action.SplitHorizontal {
+    domain = "CurrentPaneDomain",
+  },
+})
 
-  -- 分屏：左右
-  {
-    key = "d",
-    mods = MOD,
-    action = wezterm.action.SplitHorizontal {
-      domain = "CurrentPaneDomain",
-    },
+-- 分屏：上下
+table.insert(config.keys, {
+  key = "s",
+  mods = MOD,
+  action = wezterm.action.SplitVertical {
+    domain = "CurrentPaneDomain",
   },
+})
 
-  -- 分屏：上下
-  {
-    key = "s",
-    mods = MOD,
-    action = wezterm.action.SplitVertical {
-      domain = "CurrentPaneDomain",
-    },
-  },
+-- Pane 切换
+table.insert(config.keys, {
+  key = "h",
+  mods = MOD,
+  action = wezterm.action.ActivatePaneDirection "Left",
+})
 
-  -- Pane 切换（Vim 风格）
-  {
-    key = "h",
-    mods = MOD,
-    action = wezterm.action.ActivatePaneDirection "Left",
-  },
-  {
-    key = "j",
-    mods = MOD,
-    action = wezterm.action.ActivatePaneDirection "Down",
-  },
-  {
-    key = "k",
-    mods = MOD,
-    action = wezterm.action.ActivatePaneDirection "Up",
-  },
-  {
-    key = "l",
-    mods = MOD,
-    action = wezterm.action.ActivatePaneDirection "Right",
-  },
+table.insert(config.keys, {
+  key = "j",
+  mods = MOD,
+  action = wezterm.action.ActivatePaneDirection "Down",
+})
 
-  -- 新 Tab
-  {
-    key = "t",
-    mods = MOD,
-    action = wezterm.action.SpawnTab "CurrentPaneDomain",
-  },
+table.insert(config.keys, {
+  key = "k",
+  mods = MOD,
+  action = wezterm.action.ActivatePaneDirection "Up",
+})
 
-  -- 关闭 Pane
-  {
-    key = "w",
-    mods = MOD,
-    action = wezterm.action.CloseCurrentPane {
-      confirm = true,
-    },
-  },
+table.insert(config.keys, {
+  key = "l",
+  mods = MOD,
+  action = wezterm.action.ActivatePaneDirection "Right",
+})
 
-  -- Tab 切换
-  {
-    key = "[",
-    mods = MOD,
-    action = wezterm.action.ActivateTabRelative(-1),
-  },
-  {
-    key = "]",
-    mods = MOD,
-    action = wezterm.action.ActivateTabRelative(1),
-  },
+-- 新 Tab
+table.insert(config.keys, {
+  key = "t",
+  mods = MOD,
+  action = wezterm.action.SpawnTab "CurrentPaneDomain",
+})
 
-  -- 全屏
-  {
-    key = "Enter",
-    mods = MOD,
-    action = wezterm.action.ToggleFullScreen,
+-- 关闭 Pane
+table.insert(config.keys, {
+  key = "w",
+  mods = MOD,
+  action = wezterm.action.CloseCurrentPane {
+    confirm = true,
   },
-}
+})
+
+-- Tab 切换
+table.insert(config.keys, {
+  key = "[",
+  mods = MOD,
+  action = wezterm.action.ActivateTabRelative(-1),
+})
+
+table.insert(config.keys, {
+  key = "]",
+  mods = MOD,
+  action = wezterm.action.ActivateTabRelative(1),
+})
+
+-- 全屏
+table.insert(config.keys, {
+  key = "Enter",
+  mods = MOD,
+  action = wezterm.action.ToggleFullScreen,
+})
 
 return config
